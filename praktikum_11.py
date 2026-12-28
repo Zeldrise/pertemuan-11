@@ -105,6 +105,52 @@ class GraphList:
             if neighbor not in visited:
                 self._dfs_recursive(neighbor, visited, result)
 
+    
+    def has_cycle_undirected(self):
+        """Mendeteksi apakah terdapat siklus pada Undirected Graph menggunakan DFS."""
+        visited = set()
+
+        def _dfs_cycle(current, parent):
+            visited.add(current)
+            for neighbor in self.adj_list[current]:
+                if neighbor not in visited:
+                    if _dfs_cycle(neighbor, current):
+                        return True
+                elif neighbor != parent:
+                    # Ditemukan tetangga yang sudah dikunjungi dan bukan parent langsung!
+                    return True
+            return False
+
+        for vertex in self.adj_list:
+            if vertex not in visited:
+                if _dfs_cycle(vertex, None):
+                    return True
+        return False
+
+    def shortest_path_bfs(self, start, goal):
+        """Mencari jalur dengan jumlah langkah (hop) terpendek menggunakan BFS."""
+        if start not in self.adj_list or goal not in self.adj_list:
+            return None
+
+        visited = {start}
+        queue = LinkedQueue()
+        queue.enqueue([start])
+
+        while not queue.is_empty():
+            path = queue.dequeue()
+            current = path[-1]
+
+            if current == goal:
+                return path
+
+            for neighbor in self.adj_list[current]:
+                if neighbor not in visited:
+                    visited.add(neighbor)
+                    new_path = list(path)
+                    new_path.append(neighbor)
+                    queue.enqueue(new_path)
+
+        return None
 
 
 if __name__ == "__main__":
@@ -143,4 +189,13 @@ if __name__ == "__main__":
 
     print("\nHasil DFS dari Malang:")
     print(gl.dfs("Malang"))
+
+    # Pengujian Cycle Detection
+    print("\nHasil Cycle Detection:")
+    print(gl.has_cycle_undirected())
+
+    # Pengujian Shortest Path
+    print("\nShortest Path Malang ke Kediri:")
+    print(gl.shortest_path_bfs("Malang", "Kediri"))
+
 
